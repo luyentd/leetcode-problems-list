@@ -1,0 +1,52 @@
+Hãy xây dựng một ứng dụng web Flask để hiển thị danh sách bài tập từ một file problem.CSV có cấu trúc cột như sau:
+
+id,title,percentage,level (chuỗi, có thể là Easy, Med., Hard)
+
+Yêu cầu chi tiết:
+
+API /api/problems trả về JSON.
+
+Trang chính / hiển thị bảng danh sách các bài, sử dụng TailwindCSS để làm đẹp.
+
+Phân trang: mỗi trang 50 bài.
+
+Hiển thị First, Prev, Page X/Y, Next, Last.
+
+Nút First và Prev bị disable (mờ, không click được) khi đang ở trang 1.
+
+Nút Next và Last bị disable khi ở trang cuối.
+
+Màu chữ của cả dòng theo level:
+
+Easy → màu xanh da trời
+
+Med. → màu vàng hơi đen
+
+Hard → màu đỏ
+
+Các dòng trong bảng có màu nền xen kẽ (trắng/xám nhạt) để dễ phân biệt.
+
+Cột title được hiển thị dưới dạng đường link, trỏ đến:
+
+https://leetcode.com/problems/<title>
+
+
+với <title> là title viết thường và thay khoảng trắng bằng dấu -.
+Ví dụ: Two Sum → https://leetcode.com/problems/two-sum.
+
+Bộ lọc:
+
+Dropdown chọn level (All / Easy / Medium / Hard).
+
+Dropdown sắp xếp theo percentage (None / Ascending / Descending).
+
+Textbox nhập danh sách id (cách nhau bởi dấu ,), có thể chứa khoảng trắng. Sau khi nhập, tự động lọc để chỉ hiển thị các bài có id nằm trong danh sách.
+
+Các bộ lọc áp dụng ngay khi thay đổi (không cần bấm nút).
+
+Hiển thị tổng số bài sau khi áp dụng bộ lọc và số lượng hiển thị trên trang hiện tại. Ví dụ:
+
+Showing 1–50 of 237 problems
+
+
+Yêu cầu cuối cùng: sinh ra code Flask (app.py) và template (templates/index.html) đầy đủ, chạy được ngay, không thiếu phần nào.

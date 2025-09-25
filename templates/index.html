@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LeetCode Problems</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 min-h-screen text-white">
+  <div class="container mx-auto py-10">
+    <h1 class="text-5xl font-extrabold text-center mb-8 drop-shadow-lg">🚀 LeetCode Problems</h1>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-4 mb-6 justify-center">
+      <select id="levelFilter" class="p-2 rounded-lg text-gray-800">
+        <option>All</option>
+        <option>Easy</option>
+        <option>Medium</option>
+        <option>Hard</option>
+      </select>
+
+      <select id="sortFilter" class="p-2 rounded-lg text-gray-800">
+        <option>None</option>
+        <option>Ascending</option>
+        <option>Descending</option>
+      </select>
+
+      <input id="idFilter" placeholder="Enter IDs (e.g. 1, 2, 10)" 
+             class="p-2 rounded-lg text-gray-800 w-64"/>
+    </div>
+
+    <!-- Info -->
+    <div id="info" class="text-center mb-4 font-semibold"></div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto bg-white rounded-xl shadow-xl">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
+          <tr>
+            <th class="py-3 px-4">ID</th>
+            <th class="py-3 px-4">Title</th>
+            <th class="py-3 px-4">Percentage</th>
+            <th class="py-3 px-4">Level</th>
+          </tr>
+        </thead>
+        <tbody id="problemsTable" class="text-gray-900"></tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex justify-center mt-6 gap-2">
+      <button id="firstBtn" class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-800 disabled:opacity-40">First</button>
+      <button id="prevBtn" class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-800 disabled:opacity-40">Prev</button>
+      <span id="pageInfo" class="px-4 py-2 bg-white text-indigo-700 rounded-lg font-bold"></span>
+      <button id="nextBtn" class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-800 disabled:opacity-40">Next</button>
+      <button id="lastBtn" class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-800 disabled:opacity-40">Last</button>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 1, totalPages = 1;
+
+    async function loadProblems() {
+      const level = document.getElementById("levelFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+      const ids = document.getElementById("idFilter").value;
+
+      const res = await fetch(`/api/problems?page=${currentPage}&level=${encodeURIComponent(level)}&sort=${encodeURIComponent(sort)}&ids=${encodeURIComponent(ids)}`);
+      const data = await res.json();
+
+      totalPages = data.total_pages;
+      document.getElementById("problemsTable").innerHTML = "";
+
+      data.items.forEach((p, idx) => {
+        const titleSlug = p.title.toLowerCase().replace(/\s+/g, "-");
+        let color = "text-blue-600";
+        if (p.level.startsWith("Med")) color = "text-yellow-700";
+        if (p.level === "Hard") color = "text-red-600";
+
+        const bg = idx % 2 === 0 ? "bg-gray-50" : "bg-gray-200";
+
+        const row = `
+          <tr class="${bg} ${color} hover:bg-yellow-100">
+            <td class="py-2 px-4">${p.id}</td>
+            <td class="py-2 px-4"><a href="https://leetcode.com/problems/${titleSlug}" target="_blank" class="underline">${p.title}</a></td>
+            <td class="py-2 px-4">${p.percentage.toFixed(2)}%</td>
+            <td class="py-2 px-4">${p.level}</td>
+          </tr>`;
+        document.getElementById("problemsTable").insertAdjacentHTML("beforeend", row);
+      });
+
+      document.getElementById("info").textContent =
+        `Showing ${(data.page - 1) * 50 + 1}–${(data.page - 1) * 50 + data.items.length} of ${data.total} problems`;
+
+      document.getElementById("pageInfo").textContent = `Page ${data.page} / ${data.total_pages}`;
+      document.getElementById("firstBtn").disabled = currentPage === 1;
+      document.getElementById("prevBtn").disabled = currentPage === 1;
+      document.getElementById("nextBtn").disabled = currentPage === totalPages;
+      document.getElementById("lastBtn").disabled = currentPage === totalPages;
+    }
+
+    document.getElementById("firstBtn").onclick = () => { currentPage = 1; loadProblems(); };
+    document.getElementById("prevBtn").onclick = () => { if (currentPage > 1) { currentPage--; loadProblems(); } };
+    document.getElementById("nextBtn").onclick = () => { if (currentPage < totalPages) { currentPage++; loadProblems(); } };
+    document.getElementById("lastBtn").onclick = () => { currentPage = totalPages; loadProblems(); };
+
+    document.getElementById("levelFilter").onchange = () => { currentPage = 1; loadProblems(); };
+    document.getElementById("sortFilter").onchange = () => { currentPage = 1; loadProblems(); };
+    document.getElementById("idFilter").oninput = () => { currentPage = 1; loadProblems(); };
+
+    loadProblems();
+  </script>
+</body>
+</html>
